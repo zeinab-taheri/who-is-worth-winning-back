@@ -28,6 +28,40 @@ Rather than a campaign for everyone, I recommend a **randomised test** on this g
 - Guests are out of scope.
 - Members with no profile left less, which the data can't yet explain.
 
+## How I worked it out (Excel)
+Columns used: H = orders in 2022, J = 2022 spend, N = last order month, T = left (1 = no 2023 order).
+
+**Helper columns**
+```
+Order band (U):   =IF(H2>=5,"5+",TEXT(H2,"0"))
+Last order (V):   =IF(N2<=6,"Jan to Jun","Jul to Dec")
+My rule (W):      =IF(AND(H2>=3,N2>=7),0,1)    0 = target group
+```
+
+**Leave rates:** a PivotTable with Rows = order band, Columns = last order, Values = Average of left (the leave rate) and Count of members (n).
+
+**Testing the rule**
+```
+Came back, flagged:   =COUNTIFS(W:W,0,T:T,0)     → 1,636
+Left, flagged:        =COUNTIFS(W:W,0,T:T,1)     → 2,436
+Accuracy:             (correct predictions) / 96,635 → 86.7%
+Came back rate:       1,636 / 4,072              → 40.2%
+```
+
+**Is the recency gap real?** A two-proportion z-test on 77.1% (n 7,123) against 85.3% (n 4,349): z = −10.69, p < 0.001.
+
+**Sample size per group**
+```
+=ROUNDUP(2*(1.96+0.84)^2*0.573*(1-0.573)/0.05^2,0)   → 1,535
+```
+(leave rate 59.8% → 54.8%, 95% confidence, 80% power)
+
+**Revenue**
+```
+Target group spend:   =SUMIFS(J:J,W:W,0)   → £438,899 (£107.78 per member)
+All members:          =SUM(J:J)            → £3,003,246 (£31.08 per member)
+```
+
 ## Tools
 BigQuery (SQL), Excel, Power BI
 
